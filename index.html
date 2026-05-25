@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vojni Muzej · Field Identification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Special+Elite&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:        #e6dcc0;
+    --paper-deep:   #d6c89f;
+    --ink:          #1f1a12;
+    --ink-soft:     #4a3f2a;
+    --olive:        #3a4220;
+    --olive-deep:   #232914;
+    --rust:         #a13615;
+    --rust-deep:    #6f2008;
+    --brass:        #a8862e;
+    --kill:         #7a1a0a;
+    --hit:          #2f5a1b;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--olive-deep);
+    font-family: 'Special Elite', 'Courier New', monospace;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 20% 10%, rgba(168,134,46,0.08), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(161,54,21,0.06), transparent 50%),
+      var(--olive-deep);
+    padding: 14px 10px 40px;
+  }
+
+  /* parchment dossier sheet */
+  .sheet {
+    max-width: 940px;
+    margin: 0 auto;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,0.012) 3px 4px),
+      radial-gradient(ellipse at 30% 0%, rgba(0,0,0,0.05), transparent 60%),
+      radial-gradient(ellipse at 70% 100%, rgba(0,0,0,0.07), transparent 60%);
+    border: 1px solid #b8a87c;
+    box-shadow:
+      0 0 0 6px var(--paper),
+      0 0 0 7px #5a4a25,
+      0 30px 60px rgba(0,0,0,0.55),
+      inset 0 0 60px rgba(95,70,30,0.18);
+    padding: 22px 18px 26px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* corner crosshairs */
+  .sheet::before, .sheet::after {
+    content: '';
+    position: absolute;
+    width: 26px; height: 26px;
+    border: 2px solid var(--ink-soft);
+    opacity: 0.55;
+  }
+  .sheet::before { top: 10px; left: 10px;  border-right: none; border-bottom: none; }
+  .sheet::after  { bottom: 10px; right: 10px; border-left:  none; border-top:    none; }
+
+  .corner-tr, .corner-bl {
+    position: absolute;
+    width: 26px; height: 26px;
+    border: 2px solid var(--ink-soft);
+    opacity: 0.55;
+  }
+  .corner-tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+  .corner-bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+
+  /* classified stamp */
+  .stamp {
+    position: absolute;
+    top: 16px;
+    right: 30px;
+    transform: rotate(8deg);
+    color: var(--rust);
+    border: 3px solid var(--rust);
+    padding: 4px 10px 2px;
+    font-family: 'Black Ops One', 'Impact', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    opacity: 0.7;
+    z-index: 2;
+    background: rgba(230, 220, 192, 0.3);
+  }
+  .stamp::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 1px solid var(--rust);
+    opacity: 0.5;
+  }
+
+  /* header */
+  header {
+    text-align: left;
+    border-bottom: 2px double var(--ink-soft);
+    padding: 10px 8px 14px;
+    margin-bottom: 18px;
+  }
+
+  .file-tag {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Black Ops One', 'Impact', sans-serif;
+    font-size: clamp(26px, 6vw, 42px);
+    margin: 0 0 4px;
+    letter-spacing: 1px;
+    color: var(--olive-deep);
+    line-height: 1;
+  }
+  h1 .accent { color: var(--rust); }
+
+  .subtitle {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    max-width: 600px;
+    color: var(--ink-soft);
+  }
+
+  /* hud */
+  .hud {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    align-items: center;
+  }
+
+  .stat {
+    background: var(--olive-deep);
+    color: var(--paper);
+    padding: 6px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    border: 1px solid var(--olive);
+  }
+  .stat strong {
+    color: var(--brass);
+    font-weight: 500;
+  }
+  .stat.errors strong { color: #d97a5a; }
+
+  .reset-btn {
+    margin-left: auto;
+    background: transparent;
+    border: 1px dashed var(--ink-soft);
+    color: var(--ink);
+    font-family: 'Special Elite', monospace;
+    font-size: 12px;
+    padding: 6px 14px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+  .reset-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-style: solid;
+  }
+
+  /* photos grid */
+  .photos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 720px) {
+    .photos { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .card {
+    position: relative;
+    aspect-ratio: 4/3;
+    background: #1a1610;
+    border: 1px solid #6e5b30;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); }
+  .card.selected {
+    border-color: var(--rust);
+    box-shadow:
+      0 0 0 2px var(--rust),
+      0 0 18px rgba(161,54,21,0.45);
+  }
+  .card.matched {
+    cursor: default;
+    border-color: var(--hit);
+    filter: saturate(0.7);
+  }
+  .card .confirmed {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: var(--hit);
+    color: var(--paper);
+    font-family: 'Black Ops One', 'Impact', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    padding: 5px 6px 4px;
+    text-align: center;
+    transform: translateY(100%);
+    transition: transform 0.25s ease-out;
+  }
+  .card .confirmed::before {
+    content: '✓ ';
+    color: rgba(255,255,255,0.7);
+  }
+  .card.matched .confirmed { transform: translateY(0); }
+  .card.miss {
+    animation: shake 0.4s;
+    border-color: var(--kill);
+    box-shadow: 0 0 0 2px var(--kill);
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: contrast(1.05) saturate(0.9);
+  }
+  .card .tag {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    background: rgba(20,16,10,0.85);
+    color: var(--paper);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    padding: 2px 6px;
+  }
+  .card .placeholder {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #2a2418, #1a1610);
+    color: var(--brass);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 8px;
+    white-space: pre-line;
+    line-height: 1.6;
+  }
+
+  /* names tray */
+  .tray-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--ink-soft);
+    border-top: 1px solid var(--ink-soft);
+    border-bottom: 1px solid var(--ink-soft);
+    padding: 4px 0;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .names {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  @media (min-width: 720px) {
+    .names { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .name-chip {
+    background: var(--paper-deep);
+    border: 1px solid #8a7847;
+    color: var(--ink);
+    padding: 10px 8px;
+    font-family: 'Special Elite', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.2;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .name-chip:hover:not(:disabled) {
+    background: var(--paper);
+    border-color: var(--rust);
+    transform: translateY(-1px);
+  }
+  .name-chip:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+    text-decoration: line-through;
+    background: transparent;
+  }
+  .name-chip.miss {
+    animation: shake 0.4s;
+    background: var(--kill);
+    color: var(--paper);
+    border-color: var(--kill);
+  }
+
+  /* win banner */
+  .win {
+    display: none;
+    margin-top: 22px;
+    padding: 18px 16px;
+    background: var(--olive-deep);
+    color: var(--paper);
+    text-align: center;
+    border: 1px solid var(--brass);
+    position: relative;
+  }
+  .win.show { display: block; animation: fadeUp 0.5s; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .win h2 {
+    font-family: 'Black Ops One', sans-serif;
+    margin: 0 0 6px;
+    color: var(--brass);
+    letter-spacing: 2px;
+    font-size: 22px;
+  }
+  .win p { margin: 4px 0; font-size: 13px; opacity: 0.9; }
+
+  .mission-stamp {
+    display: inline-block;
+    font-family: 'Black Ops One', sans-serif;
+    font-size: clamp(22px, 5vw, 34px);
+    letter-spacing: 4px;
+    color: var(--rust);
+    border: 4px double var(--rust);
+    padding: 10px 22px 7px;
+    margin: 0 auto 14px;
+    transform: rotate(-4deg);
+    background: rgba(230, 220, 192, 0.08);
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+    box-shadow: inset 0 0 8px rgba(161,54,21,0.3);
+  }
+  .win.show .mission-stamp {
+    animation: stampSlam 0.6s cubic-bezier(.2,.7,.3,1.4);
+  }
+  @keyframes stampSlam {
+    0%   { transform: rotate(-4deg) scale(6); opacity: 0; }
+    55%  { transform: rotate(-4deg) scale(0.82); opacity: 1; }
+    78%  { transform: rotate(-4deg) scale(1.1); }
+    100% { transform: rotate(-4deg) scale(1); }
+  }
+
+  .confetti-piece {
+    position: fixed;
+    top: -24px;
+    pointer-events: none;
+    z-index: 1000;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translate(0, 0) rotate(0); opacity: 1; }
+    100% { transform: translate(var(--drift, 0px), 110vh) rotate(var(--spin, 720deg)); opacity: 0.65; }
+  }
+
+  .mini-btn {
+    background: transparent;
+    border: 1px dashed var(--ink-soft);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 4px 9px;
+    cursor: pointer;
+    letter-spacing: 1.5px;
+    transition: all 0.15s;
+  }
+  .mini-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-style: solid;
+  }
+
+  /* identification popover */
+  .names-popover {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 16, 10, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 18px;
+  }
+  .names-popover.show { display: flex; animation: popoverFade 0.18s ease-out; }
+  @keyframes popoverFade {
+    from { opacity: 0; backdrop-filter: blur(0); }
+    to   { opacity: 1; backdrop-filter: blur(2px); }
+  }
+  .names-popover-inner {
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,0.012) 3px 4px),
+      radial-gradient(ellipse at 30% 0%, rgba(0,0,0,0.05), transparent 60%);
+    border: 1px solid #b8a87c;
+    box-shadow:
+      0 0 0 4px var(--paper),
+      0 0 0 5px #5a4a25,
+      0 30px 60px rgba(0,0,0,0.7);
+    padding: 18px 18px 22px;
+    max-width: 760px;
+    width: 100%;
+    max-height: 86vh;
+    overflow-y: auto;
+    position: relative;
+    animation: popoverPop 0.22s cubic-bezier(.2,.8,.3,1.2);
+  }
+  @keyframes popoverPop {
+    from { transform: scale(0.92) translateY(8px); opacity: 0; }
+    to   { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .popover-close {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    background: transparent;
+    border: none;
+    color: var(--ink-soft);
+    font-size: 24px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px 10px;
+    font-family: 'DM Mono', monospace;
+  }
+  .popover-close:hover { color: var(--rust); }
+  .popover-context {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--ink-soft);
+    text-align: center;
+    margin: 0 0 6px;
+  }
+  .popover-context strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .names-popover .tray-label { margin-bottom: 12px; }
+
+  footer {
+    margin-top: 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-soft);
+    letter-spacing: 1px;
+    text-align: center;
+    line-height: 1.6;
+  }
+  footer a { color: var(--rust-deep); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* tooltip-style detail on matched cards */
+  .card .detail {
+    position: absolute;
+    inset: 0;
+    background: rgba(20,16,10,0.92);
+    color: var(--paper);
+    padding: 10px;
+    font-size: 11px;
+    line-height: 1.4;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .card.matched:hover .detail { opacity: 1; }
+  .card .detail strong {
+    font-family: 'Black Ops One', sans-serif;
+    color: var(--brass);
+    font-size: 12px;
+    display: block;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="corner-tr"></div>
+    <div class="corner-bl"></div>
+    <div class="stamp">CLASSIFIED</div>
+
+    <header>
+      <span class="file-tag">FILE / VM-RS-1878 / KALEMEGDAN</span>
+      <h1>VOJNI MUZEJ <span class="accent">// DOSSIER</span></h1>
+      <p class="subtitle">
+        Sixteen artifacts from the Belgrade Military Museum at Kalemegdan.
+        Identify each one. Tap a photograph and pick its matching designation from the field manual.
+      </p>
+      <div class="hud">
+        <div class="stat">CONFIRMED <strong id="matched">0</strong>/16</div>
+        <div class="stat errors">ERRORS <strong id="errors">0</strong></div>
+        <div class="stat">ACCURACY <strong id="acc">—</strong></div>
+        <div class="stat">TIME <strong id="timer">00:00</strong></div>
+        <button class="mini-btn" onclick="playAnthem()" title="Play Yugoslav anthem">♫ ANTHEM</button>
+        <button class="mini-btn" id="fsBtn" onclick="toggleFullscreen()" title="Toggle fullscreen">⛶ FULLSCREEN</button>
+        <button class="reset-btn" onclick="resetGame()">↻ NEW DEPLOYMENT</button>
+      </div>
+    </header>
+
+    <div id="ytAnthem" style="position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+
+    <div class="photos" id="photos"></div>
+
+    <div class="names-popover" id="namesPopover" onclick="closePopover(event)">
+      <div class="names-popover-inner" onclick="event.stopPropagation()">
+        <button class="popover-close" onclick="closePopover()" aria-label="Close">×</button>
+        <div class="popover-context" id="popoverContext"></div>
+        <div class="tray-label">— SELECT IDENTIFICATION —</div>
+        <div class="names" id="names"></div>
+      </div>
+    </div>
+
+    <div class="win" id="win">
+      <div class="mission-stamp">MISSION COMPLETE</div>
+      <h2>ALL ARTIFACTS IDENTIFIED</h2>
+      <p id="winSummary">—</p>
+      <p style="font-size:11px;opacity:0.7;margin-top:10px;">Field report archived. Tap NEW DEPLOYMENT to run another exercise.</p>
+    </div>
+
+    <footer>
+      Photographs: Wikimedia Commons (CC BY-SA 3.0) — Marcin Szala &amp; others.<br>
+      All artifacts are real exhibits standing along the Kalemegdan fortress walls.
+    </footer>
+  </div>
+
+<script>
+  // The 16 items — every artifact below is a real exhibit at the Belgrade Military Museum
+  // (or, in the case of the F-117, the affiliated Belgrade Aviation Museum near the airport).
+  // Where a museum-specific photo wasn't available on Commons, a photo of the same model
+  // from another museum is used as a stand-in (noted in the detail).
+  const ITEMS = [
+    {
+      id: 'ft17',
+      name: 'Renault FT',
+      tag: 'TANK / FR / 1917',
+      detail: 'French light tank — first modern tank with a fully rotating turret. The first tank ever in Yugoslav service (1930).',
+      file: 'Belgrade_Military_Museum_-_Renault_FT-17.JPG'
+    },
+    {
+      id: 'pz4',
+      name: 'Panzer IV Ausf. H',
+      tag: 'TANK / DE / 1943',
+      detail: 'Workhorse of the Wehrmacht — the only German tank in continuous production through all of WWII. Belgrade\'s example sits on a pedestal in (unhistorical) camouflage.',
+      file: 'Panzerkampfwagen_IV_kalemegdan.jpg'
+    },
+    {
+      id: 'stug3',
+      name: 'StuG III Ausf. F/8',
+      tag: 'ASSAULT GUN / DE / 1942',
+      detail: 'Turretless assault gun on a Panzer III chassis — Germany\'s most-produced armoured vehicle of WWII. Photo: same model at a Russian museum.',
+      file: 'StuG_40_Aust.G_in_Russia.JPG'
+    },
+    {
+      id: 'm1340',
+      name: 'Carro Armato M13/40',
+      tag: 'TANK / IT / 1940',
+      detail: 'Italian medium tank used in North Africa and the Balkans. The Belgrade specimen was likely captured from Italian forces in Yugoslavia.',
+      file: 'Belgrade_Military_Museum_-_Carro_Armato_M13-40.JPG'
+    },
+    {
+      id: 't3485',
+      name: 'T-34/85 Model 1969',
+      tag: 'TANK / SU / 1944',
+      detail: 'The most-produced tank of WWII. Yugoslavia\'s post-war modernised variant (Model 1969) is the one in Belgrade.',
+      file: 'T-34-85 Model 1969 kalemegdan.jpg'
+    },
+    {
+      id: 'tta',
+      name: 'Vozilo A',
+      tag: 'TANK / YU / 1950',
+      detail: 'Indigenous Yugoslav tank prototype based on the Soviet T-34/85 — only a handful were built before Tito\'s break with Stalin made the project moot.',
+      file: 'Tenk_A_kalemegdan.jpg'
+    },
+    {
+      id: 'humvee',
+      name: 'HMMWV "Humvee"',
+      tag: 'VEHICLE / US / 1999',
+      detail: 'U.S. Army Humvee said to have been captured during Operation Allied Force in 1999 — the museum\'s most controversial trophy.',
+      file: 'Humvee_(Belgrade_Military_Museum).JPG'
+    },
+    {
+      id: 'skoda305',
+      name: 'Škoda 305 mm M.11',
+      tag: 'HOWITZER / AT / 1911',
+      detail: 'Austro-Hungarian siege howitzer. Used to demolish the Belgian forts at Liège in 1914 and bombarded Belgrade itself in WWI.',
+      file: 'Skoda_305_mm_Model_1911_front.jpg'
+    },
+    {
+      id: 'schneider120',
+      name: 'Schneider 120 mm M.1915',
+      tag: 'HOWITZER / FR / 1915',
+      detail: 'French short-barrel field howitzer of WWI. The Serbian army received many of these from France during the war.',
+      file: '120mm MLE 1915 SCHNEIDER kalemegdan.jpg'
+    },
+    {
+      id: 'tg53',
+      name: 'Torpedo TG-53',
+      tag: 'TORPEDO / YU / 1950s',
+      detail: 'Yugoslav-made naval torpedo. Part of the museum\'s small but unusual collection of naval ordnance displayed outdoors.',
+      file: 'Torpedo_TG-53.jpg'
+    },
+    {
+      id: 'siegemortar',
+      name: 'Škoda 24 cm Mörser M.98',
+      tag: 'SIEGE MORTAR / AH / 1898',
+      detail: 'Austro-Hungarian heavy siege mortar — the first artillery piece ever to use a modern recoil system in Austro-Hungarian service. Photo: stand-in of the same model.',
+      file: 'Belagerungs-Mörser.jpg'
+    },
+    {
+      id: 'tkf',
+      name: 'Polish TKF (TK-3)',
+      tag: 'TANKETTE / PL / 1933',
+      detail: 'Polish two-man tankette captured by Yugoslav Partisans in March 1944. The placard says TK-3, but the suspension reveals it\'s actually a TKF.',
+      file: 'Belgrade Military Museum - TKF tankette.JPG'
+    },
+    {
+      id: 'sdkfz250',
+      name: 'Sd.Kfz. 250 mit 5 cm PaK 38',
+      tag: 'HALF-TRACK / DE / 1941',
+      detail: 'German light half-track APC up-armed with a 5 cm Pak 38 anti-tank gun — believed to be the only survivor of this configuration. Donated to the museum in 1954.',
+      file: 'SdKfz-250.jpg'
+    },
+    {
+      id: 'katyusha',
+      name: 'BM-13 "Katyusha"',
+      tag: 'ROCKET ART / SU / 1941',
+      detail: 'Soviet truck-mounted multiple rocket launcher — known to German troops as "Stalin\'s organ pipes". The Belgrade specimen sits on a post-war ZiL-157 chassis.',
+      file: 'Katyusha.jpg'
+    },
+    {
+      id: 'sam3',
+      name: 'S-125 Neva (SAM-3)',
+      tag: 'SAM / SU·YU / 1961',
+      detail: 'Soviet medium-range SAM. On 27 March 1999 a Yugoslav S-125 unit shot down a US F-117 stealth fighter — the first ever stealth aircraft kill in combat.',
+      file: 'S-125_vojni_muzej.jpg'
+    },
+    {
+      id: 'f117',
+      name: 'F-117 Nighthawk (Vega 31)',
+      tag: 'WRECKAGE / US / 1999',
+      detail: 'Canopy, ejection seat and wing of the F-117 (s/n 82-0806) shot down by the SAM-3 on the previous card. Displayed at Belgrade\'s Aviation Museum near the airport.',
+      file: 'F-117 (Canopy,ejection_seat,wing; shot down over Serbia 1999).jpg'
+    },
+  ];
+
+  const IMG_BASE = 'images/';
+
+  let selectedCard = null;
+  let matched = 0;
+  let errors = 0;
+  let totalAttempts = 0;
+  let gameStartTime = null;
+  let gameElapsedMs = 0;
+  let timerInterval = null;
+
+  function formatTime(ms) {
+    const totalSec = Math.floor(ms / 1000);
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+  function tickTimer() {
+    if (gameStartTime === null) return;
+    document.getElementById('timer').textContent = formatTime(Date.now() - gameStartTime);
+  }
+  function startTimer() {
+    if (gameStartTime !== null) return;
+    gameStartTime = Date.now();
+    timerInterval = setInterval(tickTimer, 250);
+    tickTimer();
+  }
+  function stopTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    if (gameStartTime !== null) {
+      gameElapsedMs = Date.now() - gameStartTime;
+      document.getElementById('timer').textContent = formatTime(gameElapsedMs);
+    }
+  }
+  function toggleFullscreen() {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) req.call(el).catch(() => {});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document);
+    }
+  }
+  document.addEventListener('fullscreenchange', () => {
+    const btn = document.getElementById('fsBtn');
+    if (!btn) return;
+    btn.textContent = document.fullscreenElement ? '⛶ EXIT FS' : '⛶ FULLSCREEN';
+  });
+
+  function resetTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    gameStartTime = null;
+    gameElapsedMs = 0;
+    document.getElementById('timer').textContent = '00:00';
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function imgUrl(file) {
+    return IMG_BASE + encodeURIComponent(file);
+  }
+
+  // ───── audio (war-themed via WebAudio) ───────────────────────────
+  let audioCtx;
+  function ensureCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function playTone(freq, duration, type, gainLevel, delay) {
+    const ctx = ensureCtx();
+    const t = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(gainLevel, t + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
+  }
+  function playSweep(freqStart, freqEnd, duration, type, gainLevel, delay) {
+    const ctx = ensureCtx();
+    const t = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(freqEnd, 1), t + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(gainLevel, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
+  }
+  function playNoise(duration, gainLevel, delay, filterFreq, filterQ) {
+    const ctx = ensureCtx();
+    const t = ctx.currentTime + (delay || 0);
+    const buffer = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * duration)), ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = filterFreq || 1500;
+    filter.Q.value = filterQ || 1;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(gainLevel, t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    src.start(t);
+    src.stop(t + duration + 0.02);
+  }
+
+  // Confirmed hit — rifle crack + ricochet ping + low impact thud
+  function playHit() {
+    playNoise(0.05, 0.32, 0,    2800, 5);     // sharp crack
+    playNoise(0.08, 0.18, 0,    600,  2);     // body of report
+    playTone(70, 0.12, 'sine', 0.28, 0);      // sub thud
+    playSweep(900, 2400, 0.20, 'sine', 0.16, 0.03); // ricochet zing up
+    playSweep(2400, 800, 0.12, 'sine', 0.08, 0.18); // tail
+  }
+
+  // Misidentification — artillery dud thump + descending fail wail
+  function playMiss() {
+    playNoise(0.14, 0.22, 0,    180,  3);     // muffled thud
+    playTone(55, 0.28, 'sine', 0.30, 0);      // low rumble
+    playSweep(260, 70, 0.40, 'sawtooth', 0.14, 0.06); // wahhhh down
+    playSweep(330, 90, 0.40, 'square',  0.06, 0.08); // dissonant beat
+  }
+
+  // Victory bugle fanfare
+  function playFanfare() {
+    // snare-roll-ish buildup
+    for (let i = 0; i < 10; i++) {
+      playNoise(0.05, 0.06 + i*0.005, i * 0.045, 3500, 6);
+    }
+    const start = 0.55;
+    const beat = 0.16;
+    // Bugle "Charge!" call — uses only natural harmonics (G, C, E, G high)
+    const calls = [
+      [392, beat,       0],
+      [523, beat,       beat],
+      [659, beat,       beat * 2],
+      [784, beat * 0.6, beat * 3],
+      [659, beat * 0.4, beat * 3.6],
+      [784, beat * 3.5, beat * 4],
+    ];
+    calls.forEach(([f, d, w]) => {
+      playTone(f, d, 'sawtooth', 0.10, start + w);
+      playTone(f, d, 'triangle', 0.06, start + w);
+      playTone(f * 2, d, 'sine', 0.025, start + w);
+    });
+    // Final boom
+    playNoise(0.4, 0.20, start + beat * 7.5, 120, 1);
+    playTone(60, 0.5, 'sine', 0.30, start + beat * 7.5);
+  }
+
+  // ───── Yugoslav anthem (YouTube embed, hidden iframe) ───────────
+  let ytPlayer = null;
+  let ytReady = false;
+  let ytPending = false;
+  const ANTHEM_VIDEO_ID = 'vhL2UJtkxmI';
+
+  window.onYouTubeIframeAPIReady = function() {
+    ytPlayer = new YT.Player('ytAnthem', {
+      height: '1',
+      width: '1',
+      videoId: ANTHEM_VIDEO_ID,
+      host: 'https://www.youtube-nocookie.com',
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        disablekb: 1,
+        modestbranding: 1,
+        playsinline: 1,
+        rel: 0
+      },
+      events: {
+        onReady: () => {
+          ytReady = true;
+          if (ytPending) { ytPending = false; playAnthem(); }
+        },
+        onStateChange: (e) => {
+          // Loop: when the video ends, jump back to the 7s mark and replay
+          if (e.data === YT.PlayerState.ENDED) {
+            try {
+              ytPlayer.seekTo(7, true);
+              ytPlayer.playVideo();
+            } catch (err) {}
+          }
+        }
+      }
+    });
+  };
+
+  (function loadYouTubeAPI() {
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+  })();
+
+  function playAnthem() {
+    if (!ytReady || !ytPlayer || typeof ytPlayer.playVideo !== 'function') {
+      ytPending = true;
+      return;
+    }
+    try {
+      ytPlayer.unMute();
+      ytPlayer.setVolume(45);
+      ytPlayer.seekTo(7, true);
+      ytPlayer.playVideo();
+    } catch (e) { /* iframe not yet usable */ }
+  }
+
+  function stopAnthem() {
+    if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+      try { ytPlayer.pauseVideo(); } catch (e) {}
+    }
+  }
+
+  // ───── confetti (paper-scrap shower in dossier palette) ─────────
+  function launchConfetti() {
+    const colors = ['#a13615', '#a8862e', '#3a4220', '#e6dcc0', '#d6c89f', '#7a1a0a', '#2f5a1b', '#6f2008'];
+    const count = 90;
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      const w = 4 + Math.random() * 8;
+      const h = 8 + Math.random() * 14;
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.width = w + 'px';
+      piece.style.height = h + 'px';
+      piece.style.setProperty('--drift', ((Math.random() - 0.5) * 240) + 'px');
+      piece.style.setProperty('--spin', (360 + Math.random() * 720) * (Math.random() < 0.5 ? -1 : 1) + 'deg');
+      piece.style.animationDuration = (2.0 + Math.random() * 2.2) + 's';
+      piece.style.animationDelay = (Math.random() * 0.5) + 's';
+      piece.style.opacity = 0.85 + Math.random() * 0.15;
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 5000);
+    }
+  }
+
+  function buildPhotos() {
+    const container = document.getElementById('photos');
+    container.innerHTML = '';
+    const shuffledPhotos = shuffle(ITEMS);
+    shuffledPhotos.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.id = item.id;
+      card.innerHTML = `
+        <div class="placeholder">LOADING\n${String(idx+1).padStart(2,'0')}</div>
+        <img src="${imgUrl(item.file)}" alt="${item.name}"
+             onload="this.previousElementSibling.style.display='none'"
+             onerror="this.style.display='none';this.previousElementSibling.textContent='IMAGE\\nOFFLINE\\n№ ${String(idx+1).padStart(2,'0')}'">
+        <span class="tag">№ ${String(idx+1).padStart(2,'0')}</span>
+        <div class="detail"><strong>${item.name}</strong>${item.detail}</div>
+        <div class="confirmed">${item.name}</div>
+      `;
+      card.addEventListener('click', () => selectCard(card));
+      container.appendChild(card);
+    });
+  }
+
+  function buildNames() {
+    const container = document.getElementById('names');
+    container.innerHTML = '';
+    const shuffledNames = shuffle(ITEMS);
+    shuffledNames.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'name-chip';
+      btn.dataset.id = item.id;
+      btn.innerHTML = `${item.name}<br><span style="font-size:9px;opacity:0.6;letter-spacing:1.5px;font-family:'DM Mono',monospace;">${item.tag}</span>`;
+      btn.addEventListener('click', () => selectName(btn));
+      container.appendChild(btn);
+    });
+  }
+
+  let anthemPlayed = false;
+
+  function selectCard(card) {
+    if (card.classList.contains('matched')) return;
+    // First-card-click of the session = anthem intro + timer start
+    if (!anthemPlayed) {
+      anthemPlayed = true;
+      playAnthem();
+      startTimer();
+    }
+    document.querySelectorAll('.card.selected').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedCard = card;
+    openPopover(card);
+  }
+
+  function openPopover(card) {
+    const item = ITEMS.find(i => i.id === card.dataset.id);
+    const ctx = document.getElementById('popoverContext');
+    const tagNum = card.querySelector('.tag') ? card.querySelector('.tag').textContent : '';
+    ctx.innerHTML = `IDENTIFY <strong>${tagNum}</strong>`;
+    document.getElementById('namesPopover').classList.add('show');
+  }
+
+  function closePopover(ev) {
+    if (ev && ev.target && ev.target.id !== 'namesPopover' && !ev.target.classList.contains('popover-close')) return;
+    _hidePopover();
+  }
+  function _hidePopover() {
+    document.getElementById('namesPopover').classList.remove('show');
+    if (selectedCard) {
+      selectedCard.classList.remove('selected');
+      selectedCard = null;
+    }
+  }
+
+  function selectName(btn) {
+    if (btn.disabled) return;
+    if (!selectedCard) { _hidePopover(); return; }
+    totalAttempts++;
+    if (btn.dataset.id === selectedCard.dataset.id) {
+      // correct
+      playHit();
+      const card = selectedCard;
+      card.classList.remove('selected');
+      card.classList.add('matched');
+      btn.disabled = true;
+      btn.style.borderStyle = 'dashed';
+      selectedCard = null;
+      matched++;
+      updateHud();
+      // brief celebratory close so the user sees the chip lock in
+      setTimeout(() => {
+        document.getElementById('namesPopover').classList.remove('show');
+        if (matched === ITEMS.length) showWin();
+      }, 280);
+    } else {
+      // wrong
+      playMiss();
+      errors++;
+      const card = selectedCard;
+      card.classList.add('miss');
+      btn.classList.add('miss');
+      setTimeout(() => {
+        card.classList.remove('miss', 'selected');
+        btn.classList.remove('miss');
+        document.getElementById('namesPopover').classList.remove('show');
+        selectedCard = null;
+      }, 480);
+      updateHud();
+    }
+  }
+
+  // ESC closes the popover
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') _hidePopover();
+  });
+
+  function updateHud() {
+    document.getElementById('matched').textContent = matched;
+    document.getElementById('errors').textContent = errors;
+    const pct = totalAttempts === 0 ? '—' :
+      Math.round((matched / totalAttempts) * 100) + '%';
+    document.getElementById('acc').textContent = pct;
+  }
+
+  function showWin() {
+    stopTimer();
+    const win = document.getElementById('win');
+    let msg;
+    if (errors === 0)        msg = `Flawless. ${ITEMS.length}/${ITEMS.length} on the first attempt — ordnance officer material.`;
+    else if (errors <= 3)    msg = `${errors} misidentification${errors===1?'':'s'}. Solid recon work.`;
+    else if (errors <= 7)    msg = `${errors} misidentifications. Acceptable for a recruit.`;
+    else                     msg = `${errors} misidentifications. Recommend additional training time at Kalemegdan.`;
+    msg += ` Time on objective: ${formatTime(gameElapsedMs)}.`;
+    document.getElementById('winSummary').textContent = msg;
+    // re-trigger animation if already shown
+    win.classList.remove('show');
+    void win.offsetWidth;
+    win.classList.add('show');
+    win.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    playFanfare();
+    launchConfetti();
+    // second wave of confetti
+    setTimeout(launchConfetti, 700);
+  }
+
+  function resetGame() {
+    selectedCard = null;
+    matched = 0;
+    errors = 0;
+    totalAttempts = 0;
+    anthemPlayed = false;
+    stopAnthem();
+    resetTimer();
+    _hidePopover();
+    document.getElementById('win').classList.remove('show');
+    updateHud();
+    buildPhotos();
+    buildNames();
+  }
+
+  // initial deploy
+  buildPhotos();
+  buildNames();
+  updateHud();
+</script>
+</body>
+</html>
